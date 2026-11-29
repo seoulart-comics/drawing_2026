@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>제15회 드로잉 과제전 웹도록</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* ===== 인쇄 규격 =====
+     재단 크기 가로205×세로220mm, 사방 도련(bleed) 3mm → 페이지 211×226mm
+     안전 영역(safe): 재단선에서 안쪽 10mm 이상 (글자·로고는 이 안에만 배치)
+     주소 http://localhost 에서 #guides 를 붙이면 재단선/안전선 표시 (예: cover_print.html#guides) */
+  @font-face { font-family: "Heisenberg"; src: url("fonts/Heisenberg.ttf"); }
+  @page { size: 211mm 226mm; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #555; }
+  @media print { html, body { background: none; } }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  :root { --ink: #a63231; --wine: #7a1a26; --stripe: #681620; }
+
+  .page { position: relative; width: 211mm; height: 226mm; margin: 10mm auto; overflow: hidden;
+          background: #f1e3d2 url("print_assets/paper.webp") center/cover no-repeat; break-after: page; page-break-after: always; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  @media print { .page { margin: 0; } }
+
+  /* 재단 영역(205×220). 모든 배치는 이 박스 기준(mm) */
+  .trim { position: absolute; left: 3mm; top: 3mm; width: 205mm; height: 220mm; }
+  .abs  { position: absolute; left: 0; width: 205mm; text-align: center; }
+
+  /* ----- 앞표지 ----- */
+  .title { top: 60mm; font-family: "Heisenberg", cursive; color: var(--ink); font-size: 32.5mm; line-height: 1; white-space: nowrap; -webkit-text-stroke: .35mm var(--ink); }
+  .sub   { top: 118mm; font-family: "Noto Serif KR","Batang","Times New Roman",serif; color: var(--ink);
+           font-size: 3.7mm; letter-spacing: .28em; line-height: 1.75; padding-left: .28em; }
+  .seal  { position: absolute; left: 78.5mm; top: 134mm; width: 48mm; filter: drop-shadow(0 .8mm 1.4mm rgba(70,20,20,.35)); }
+  .year  { top: 189mm; font-family: "Heisenberg", cursive; color: var(--ink); font-size: 14mm; line-height: 1; -webkit-text-stroke: .5mm var(--ink); }
+
+  /* 시안 B 배경: 거친 붓 자국 */
+  .brushbg { position: absolute; inset: 0; background: none center/cover no-repeat; }
+  .brushbg.dark { background-image: none; }
+  /* 뒷표지 시안 2: 줄무늬 없음, 중앙 정렬 */
+  .back2 .slogan, .back2 .addr { padding-right: 0; }
+  /* 뒷표지 시안 3: 잉크 튄 자국 + 손글씨 슬로건 이미지 */
+  .splash { position: absolute; inset: 0; background: none center/cover no-repeat; }
+  .splash.f { background-image: none; }
+  .splash.pb { background-image: none; }
+  .splash.tl { background-image: none; }
+  .splash.br { background-image: none; transform: scale(.66); transform-origin: 100% 100%; }
+  .splash.otl { background-image: none; }
+  .splash.obr { background-image: none; transform: scale(.66); transform-origin: 100% 100%; }
+  /* 시안 7: 버건디 잉크 배경 + 한 줄 굵은 제목 + 정식 인장 */
+  .splash.bg7 { background-image: url("print_assets/burgundy_splash.webp"); }
+  .vg .year  { top: 31mm; font-size: 18mm; -webkit-text-stroke: .45mm var(--ink); }
+  .vg .year .th { font-size: 9mm; -webkit-text-stroke: .3mm var(--ink); }
+  .vg .title { top: 74mm; font-size: 32.5mm; }
+  .vg .seal  { left: 78.5mm; top: 126mm; width: 48mm; }
+  .vg .sub   { top: 181mm; font-size: 3.2mm; }
+
+  /* 시안 8: 버건디 파일 이미지·레이아웃 그대로(제목 이미지 포함) + 텍스트 2026/서브 + 정식 인장 */
+  .splash.bg8 { background-image: none; }
+  .vh { --ink: #6f1e2b; }
+  .vh .year { top: 26.4mm; font-size: 14mm; color: var(--ink); }
+  .vh .sub  { top: 174.8mm; font-size: 3.2mm; line-height: 1.8; color: var(--ink); }
+  .vh .seal { left: 89mm; top: 140.3mm; width: 27mm; }
+
+  .splash.bk3 { background-image: url("print_assets/ink_splash_burg.webp"); }
+  /* 뒷표지 3종: 앞표지 시안 8의 버건디 색감 */
+  #back, #back-2, #back-3 { --wine: #6f1e2b; --stripe: #6a1c2a; }
+  .back3 .slg    { position: absolute; left: 70.5mm; top: 85mm; width: 124mm; }
+  .back3 .lg   { position: absolute; left: 94mm; top: 138mm; width: 17mm; }
+  .back3 .en3  { top: 160mm; font-family: "Noto Serif KR","Batang",serif; color: var(--wine); font-size: 3.4mm; letter-spacing: .32em; line-height: 1; padding-left: .32em; font-weight: 500; }
+  .back3 .ad3  { top: 168mm; font-family: "Noto Serif KR","Batang",serif; color: var(--wine); font-size: 3mm; letter-spacing: .04em; line-height: 1; }
+
+  /* 시안 B: 외곽선 없이 폰트 원래 두께 */
+  .thin .title, .thin .year { -webkit-text-stroke: 0; }
+
+  /* 시안 C: 2026 상단 / 제목 두 줄·크게 / 인장 아래로 */
+  .vc .year  { top: 17mm; }
+  .vc .title { font-size: 48mm; line-height: .9; white-space: normal; }
+  .vc .title.l1 { top: 52mm; }
+  .vc .title.l2 { top: 97mm; }
+  .vc .sub   { top: 192mm; }
+  .vc .seal  { left: 84.5mm; top: 151mm; width: 36mm; }
+
+  /* ----- 뒷표지 ----- */
+  .stripes { position: absolute; top: -3mm; bottom: -3mm; right: -3mm; }
+  .stripes { width: 0; }
+  .stripes i { position: absolute; top: 0; bottom: 0; background: var(--stripe); }
+  .slogan { top: 60mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 600; color: var(--wine);
+            font-size: 5.6mm; letter-spacing: .08em; line-height: 1; padding-right: 4mm; }
+  .logo   { position: absolute; left: 87mm; top: 109mm; width: 31mm; }
+  .addr   { top: 204mm; font-family: "Malgun Gothic","Noto Sans KR",sans-serif; color: var(--wine);
+            font-size: 3.1mm; letter-spacing: .01em; line-height: 1; padding-right: 4mm; }
+
+  /* ----- 속표지 (흑백 사진 타일 + 흰 글씨) ----- */
+  .inner { background: #1c1c1c; }
+  .inner .tile { position: absolute; overflow: hidden; background: #1c1c1c; }
+  .inner .tile img { position: absolute; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .inner .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.5) 0%, rgba(0,0,0,.72) 100%); }
+  .inner .title2 { top: 78mm; font-family: "Heisenberg", cursive; color: #fff; font-size: 32.5mm; line-height: 1; white-space: nowrap; text-shadow: 0 0 3mm rgba(0,0,0,.7), 0 0 8mm rgba(0,0,0,.5); }
+  .inner .edition { top: 52mm; font-family: "Heisenberg", cursive; color: #fff; font-size: 18mm; line-height: 1; text-shadow: 0 0 3mm rgba(0,0,0,.7); }
+  .inner .edition .th { font-size: 9mm; }
+  .inner .year2  { top: 128mm; font-family: "Heisenberg", cursive; color: #fff; font-size: 14mm; line-height: 1; text-shadow: 0 0 3mm rgba(0,0,0,.7); }
+
+  /* ----- 학급 내지 (1-1 등) ----- */
+  .cls-no   { top: 45mm; font-family: "Heisenberg", cursive; color: var(--ink); font-size: 100mm; line-height: 1; white-space: nowrap; }
+  .cls-name { top: 143mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 400; color: var(--ink);
+              font-size: 5.6mm; letter-spacing: .5em; line-height: 1; padding-left: .5em; }
+
+  .cls-staff { top: 143mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 400; color: var(--ink); font-size: 4.2mm; letter-spacing: .14em; line-height: 1.9; }
+  /* ----- 작품 내지 -----
+     .recto = 오른쪽(홀수) 페이지 → 바깥쪽은 오른쪽 / .verso = 왼쪽(짝수) 페이지 → 바깥쪽은 왼쪽
+     여백(재단 기준): 바깥 16mm, 위 16mm, 아래 18mm, 안쪽(제본쪽) 20mm */
+  .work { --txt: #000; background: #fff; }
+  .work .art { position: absolute; top: 16mm; width: 116mm; height: 180mm; object-fit: contain; }
+  .work.land .art { top: 13mm; width: 173mm; height: 130mm; }
+  /* 세로형 그림 5% 확대 (116×180 → 121.8×189mm), 글 칸은 그림과 겹치지 않게 52→48mm */
+  .work:not(.land) .art { width: 121.8mm; height: 189mm; }
+  .work:not(.land) .info { width: 48mm; }
+  .recto .art { right: 16mm; object-position: right top; }
+  .verso .art { left: 16mm;  object-position: left top; }
+  .work .info { position: absolute; bottom: 18mm; width: 52mm; color: var(--txt); text-align: left; }
+  .work.land .info { width: 64mm; }
+  .verso.land .info { right: 16mm; }
+  .recto.land .info { left: 16mm; }
+  .recto .info { left: 16mm; }
+  .verso .info { right: 16mm; }
+  .work .en  { font-family: "Heisenberg", cursive; font-size: 12.5mm; line-height: 1.05; margin-bottom: 9mm; }
+  .work .ko  { font-family: "Noto Serif KR","Batang",serif; font-weight: 500; font-size: 4.6mm; letter-spacing: .12em; margin-bottom: 4mm; }
+  .work .ttl { font-family: "Noto Serif KR","Batang",serif; font-weight: 400; font-size: 3.8mm; line-height: 1.4; margin-bottom: 1.2mm; }
+  .work .mat { font-family: "Noto Serif KR","Batang",serif; font-weight: 400; font-size: 3.1mm; line-height: 1.4; }
+
+  /* 쪽번호: 속표지=1쪽, 1반 내지=7쪽 → 첫 작품 8쪽부터 자동 증가. 바깥쪽 아래 모서리 */
+  body { counter-reset: folio 7; }
+  .work, .cls-inc { counter-increment: folio; }
+  .work .trim::after { content: counter(folio); position: absolute; bottom: 11mm; font-family: "Noto Serif KR","Batang",serif; font-size: 3.4mm; color: #000; letter-spacing: .05em; }
+  .recto .trim::after { right: 16mm; }
+  .verso .trim::after { left: 16mm; }
+
+  /* ----- 글 페이지 (발간사·격려사·목차) ----- */
+  .text-page { color: #000; background: #fff; }
+  .tp-en   { position: absolute; left: 22mm; top: 20mm; font-family: "Heisenberg", cursive; color: var(--ink); font-size: 26mm; line-height: 1; white-space: nowrap; }
+  .tp-ko   { position: absolute; left: 22mm; top: 68mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 500; font-size: 4.6mm; letter-spacing: .5em; line-height: 1; }
+  .tp-body { position: absolute; left: 22mm; top: 88mm; width: 161mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 400;
+             font-size: 3.75mm; line-height: 1.95; letter-spacing: -.005em; word-break: keep-all; text-align: justify; }
+  .tp-body p { margin-bottom: 4.2mm; }
+  .tp-sign { position: absolute; right: 28mm; bottom: 20mm; text-align: right; font-family: "Noto Serif KR","Batang",serif; font-size: 3.55mm; line-height: 1.9; }
+  .tp-sign b { font-weight: 500; font-size: 4.2mm; letter-spacing: .15em; }
+  .toc { position: absolute; left: 22mm; top: 94mm; width: 161mm; font-family: "Noto Serif KR","Batang",serif; color: #000; }
+  .toc .row { display: flex; align-items: baseline; margin-bottom: 10mm; }
+  .toc .nm  { font-size: 5.4mm; font-weight: 500; letter-spacing: .08em; }
+  .toc .cnt { font-size: 3.2mm; margin-left: 4mm; opacity: .75; }
+  .toc .dots { flex: 1; border-bottom: .35mm dotted rgba(0,0,0,.55); margin: 0 3mm; transform: translateY(-1mm); }
+  .toc .pg  { font-size: 5.4mm; font-weight: 500; min-width: 10mm; text-align: right; }
+
+  /* 발간사: 교장 사진(가장자리 블러) 우측 상단 */
+  .principal { position: absolute; right: 14mm; top: 10mm; width: 46mm; }
+  #foreword .tp-body, #welcome .tp-body { top: 80mm; font-size: 3.6mm; line-height: 1.85; }
+  #foreword .tp-body p, #welcome .tp-body p { margin-bottom: 3.6mm; }
+  /* ----- 교사 명단 / 발간 정보 ----- */
+  .head-line { position: absolute; left: 22mm; top: 86mm; width: 161mm; font-family: "Noto Serif KR","Batang",serif; font-size: 4.4mm; letter-spacing: .1em; }
+  .head-line b { font-weight: 500; letter-spacing: .3em; margin-right: 6mm; color: var(--ink); }
+  .head-line span { font-weight: 500; }
+  .tlist { position: absolute; left: 22mm; top: 99mm; width: 161mm; font-family: "Noto Serif KR","Batang",serif; color: #000; }
+  .tlist .r { display: flex; margin-bottom: 3.4mm; padding-top: 2.6mm; border-top: .25mm solid rgba(122,26,38,.35); }
+  .tlist .lb { width: 28mm; flex: none; font-size: 3.9mm; font-weight: 500; letter-spacing: .25em; color: var(--ink); }
+  .tlist .nm { font-size: 3.9mm; line-height: 1.9; letter-spacing: 0; word-spacing: 2.6mm; }
+  .colo-title { position: absolute; left: 22mm; top: 92mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 500; font-size: 6.4mm; letter-spacing: .12em; }
+  .colo { position: absolute; left: 22mm; top: 112mm; width: 161mm; font-family: "Noto Serif KR","Batang",serif; color: #000; }
+  .colo .r { display: flex; padding: 3.6mm 0; border-top: .25mm solid rgba(122,26,38,.35); }
+  .colo .r:last-child { border-bottom: .25mm solid rgba(122,26,38,.35); }
+  .colo .lb { width: 32mm; flex: none; font-size: 3.7mm; font-weight: 500; letter-spacing: .25em; color: var(--ink); }
+  .colo .v  { font-size: 4.2mm; letter-spacing: .06em; }
+
+  /* ----- 교사 명단 v2 / 발간 정보 v2 (가로선 없음) ----- */
+  .fac-head { position: absolute; left: 22mm; top: 88mm; font-family: "Noto Serif KR","Batang",serif; }
+  .fac-head .lb { font-size: 3.4mm; letter-spacing: .4em; color: var(--ink); font-weight: 500; margin-bottom: 2.5mm; }
+  .fac-head .nm { font-size: 4.2mm; letter-spacing: .2em; font-weight: 500; }
+  .fac-grid { position: absolute; left: 22mm; top: 112mm; width: 161mm; display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 8mm; row-gap: 6.5mm; font-family: "Noto Serif KR","Batang",serif; }
+  .fac-grid .blk.wide { grid-column: 1 / -1; }
+  .fac-grid .lb { font-size: 3.3mm; letter-spacing: .4em; color: var(--ink); font-weight: 500; margin-bottom: 2.2mm; }
+  .fac-grid .ns { display: flex; flex-wrap: wrap; column-gap: 3.6mm; row-gap: 1.2mm; font-size: 4mm; line-height: 1.7; }
+  .fac-grid .ns span { white-space: nowrap; }
+  .colo2-title { position: absolute; left: 22mm; top: 88mm; font-family: "Noto Serif KR","Batang",serif; font-weight: 500; font-size: 8mm; letter-spacing: .1em; line-height: 1.5; }
+  .colo2 { position: absolute; left: 22mm; bottom: 26mm; width: 130mm; display: grid; grid-template-columns: 40mm 1fr; row-gap: 5mm; align-items: baseline; font-family: "Noto Serif KR","Batang",serif; }
+  .colo2 .lb { font-size: 3.3mm; letter-spacing: .35em; color: var(--ink); font-weight: 500; }
+  .colo2 .v  { font-size: 3.7mm; letter-spacing: .06em; }
+  .colo2-logo { position: absolute; right: 22mm; bottom: 26mm; width: 17mm; }
+
+  /* ----- 드로잉전 위원 (Staff) ----- */
+  .staff { position: absolute; left: 22mm; top: 94mm; width: 161mm; display: grid; grid-template-columns: repeat(5, 1fr); row-gap: 11mm; column-gap: 4mm;
+           font-family: "Noto Serif KR","Batang",serif; font-size: 4.4mm; letter-spacing: .12em; color: #000; }
+
+
+  /* ----- 화면용 차례 버튼 (인쇄/PDF에는 나오지 않음) ----- */
+  html { scroll-behavior: smooth; }
+  #nav { position: fixed; left: 10px; top: 50%; transform: translateY(-50%); z-index: 100; display: flex; flex-direction: column; gap: 4px;
+         padding: 8px; background: rgba(30,30,30,.88); border-radius: 10px; font-family: "Malgun Gothic","Noto Sans KR",sans-serif; max-height: 94vh; overflow-y: auto; }
+  #nav a { display: block; min-width: 76px; padding: 6px 10px; border-radius: 6px; color: #ddd; font-size: 13px; line-height: 1.2; text-align: center; text-decoration: none; background: #3a3a3a; }
+  #nav a:hover { background: #6f1e2b; color: #fff; }
+  #nav a.on { background: #a63231; color: #fff; }
+  #nav i { display: block; height: 1px; margin: 3px 0; background: #666; }
+  .page { scroll-margin-top: 0; }
+  @media print { #nav { display: none !important; } }
+
+  /* ----- 가이드(화면 확인용, 인쇄/PDF에는 나오지 않음) ----- */
+  .guide { display: none; }
+  body.guides .guide { display: block; position: absolute; pointer-events: none; }
+  body.guides .g-trim { left: 3mm; top: 3mm; width: 205mm; height: 220mm; border: .2mm solid #f0f; }
+  body.guides .g-safe { left: 13mm; top: 13mm; width: 185mm; height: 200mm; border: .2mm dashed #0aa; }
+  @media print { body.guides .guide { display: none !important; } }
+
+  /* ----- 웹 전용: 화면 폭에 맞춤, 인쇄용 빈 페이지 숨김(쪽번호는 유지) ----- */
+  .page { zoom: var(--z, 1); }
+  #blank-2, #blank-88 { height: 0; margin: 0; background: none; }
+  .guide { display: none !important; }
+  @media (max-width: 1060px) {
+    .page { margin: 8px auto; }
+    #nav { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; overflow-x: auto; border-radius: 0; max-height: none; }
+    #nav a { flex: none; min-width: 0; white-space: nowrap; }
+    #nav i { flex: none; width: 1px; height: auto; margin: 0 3px; }
+    body { padding-bottom: 52px; }
+  }
+</style>
+</head>
+<body>
+<nav id="nav"><a href="#front-g">앞표지</a><a href="#inner">속표지</a><a href="#foreword">발간사</a><a href="#message">격려사</a><a href="#welcome">전시 안내</a><a href="#contents">목차</a><i></i><a href="#class-1-1">1-1</a><a href="#class-1-2">1-2</a><a href="#class-1-3">1-3</a><a href="#class-1-4">1-4</a><a href="#class-1-5">1-5</a><i></i><a href="#faculty">미술 교사</a><a href="#staff">위원</a><a href="#colophon">발간 정보</a><a href="#back-3">뒷표지</a></nav>
+
+<!-- 앞표지 시안 7: 버건디 잉크 배경 / 한 줄 굵은 제목 / 정식 인장 -->
+<section class="page vg" id="front-g">
+  <div class="splash bg7"></div>
+  <div class="trim">
+    <div class="abs year">15<span class="th">th</span></div>
+    <div class="abs title">Drawing Exhibition</div>
+    <img class="seal" src="print_assets/seal.webp" alt="서울미술고등학교 실링 스탬프">
+    <div class="abs sub">2026 SEOUL ART HIGH SCHOOL<br>15TH DRAWING EXHIBITION CATALOG</div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 2p 속표지 -->
+<section class="page inner" id="inner">
+  <div id="grid2"></div>
+  <div class="shade"></div>
+  <div class="trim">
+    <div class="abs edition">15<span class="th">th</span></div>
+    <div class="abs title2">Drawing Exhibition</div>
+    <div class="abs year2">2026</div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 2p 빈 페이지 (속표지 뒷면) -->
+<section class="page text-page" id="blank-2">
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 발간사 -->
+<section class="page text-page" id="foreword">
+  <div class="trim">
+    <div class="tp-en">Foreword</div>
+    <div class="tp-ko">발간사</div>
+    <img class="principal" src="print_assets/principal_soft.webp" alt="서울미술고등학교장">
+    <div class="tp-body">
+      <p>우리 학생들의 창의적인 열정과 예술적 성장을 담아낸 1학년 드로잉 과제전 개최를 진심으로 축하합니다.</p>
+      <p>드로잉은 단순히 대상을 표현하는 기술을 넘어, 세상을 관찰하고 자신만의 시선과 생각을 담아내는 예술의 출발점입니다. 이번 전시를 위해 노력한 학생 여러분의 열정과 도전, 그리고 끊임없는 탐구의 시간이 작품 하나하나에 고스란히 담겨 있으리라 생각합니다.</p>
+      <p>여러분이 이번 과정을 통해 발견한 가능성과 성취감을 바탕으로 자신만의 예술 세계를 더욱 넓고 깊게 발전시켜 나가기를 바랍니다.</p>
+      <p>학생들의 성장을 위해 지도해 주신 선생님들께도 깊은 감사의 말씀을 드립니다. 앞으로도 학교는 여러분의 꿈과 재능이 마음껏 꽃피울 수 있도록 적극적인 행정을 하겠습니다.</p>
+      <p>감사합니다.</p>
+    </div>
+    <div class="tp-sign">2026년 11월<br><b>서울미술고등학교장 김병활</b></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 격려사 -->
+<section class="page text-page" id="message">
+  <div class="trim">
+    <div class="tp-en">Message</div>
+    <div class="tp-ko">격려사</div>
+    <img class="principal" src="print_assets/jo_soft.webp" alt="미술부장 조기원">
+    <div class="tp-body">
+      <p>1학년 여러분, 여섯 달 동안 정말 수고 많았습니다.</p>
+      <p>빈 종이 앞에서 막막함을 느낀 순간도 있었을 것입니다. 하지만 여러분은 관찰하고, 고민하고, 다시 그리기를 멈추지 않았습니다. 그 꾸준함이 이 작품들 안에 고스란히 담겨 있습니다.</p>
+      <p>드로잉에는 정답이 없습니다. 잘 그린 그림보다 중요한 것은 자신만의 시선으로 끝까지 밀고 나가 본 경험입니다. 이번 전시에서 얻은 자신감도, 부족했다고 느낀 아쉬움도 모두 앞으로 여러분을 성장시키는 힘이 될 것입니다.</p>
+      <p>함께 땀 흘린 친구들과 곁에서 지도해 주신 담임선생님들께 감사의 마음을 전합니다. 앞으로도 여러분의 선이 더 자유롭고 단단해지기를 응원하겠습니다.</p>
+    </div>
+    <div class="tp-sign">2026년 11월<br><b>미술부장 조기원</b></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 전시 안내 (인사글) -->
+<section class="page text-page" id="welcome">
+  <div class="trim">
+    <div class="tp-en">Welcome</div>
+    <div class="tp-ko">전시 안내</div>
+    <div class="tp-body" id="welcome-body">
+      <p>사랑이라는 말만큼 쉽게 쓰이면서도 쉽게 그려지지 않는 말이 또 있을까요. 올해 1학년 드로잉 과제전은 이 오래된 주제, ‘사랑’을 화두로 삼았습니다.</p>
+      <p>학생들은 가족과 친구, 이웃, 때로는 자기 자신을 향한 사랑을 저마다의 방식으로 관찰하고 해석했습니다. 사랑이 놓인 자리에서 출발해 우리 사회가 안고 있는 고민으로 시선을 넓힌 작품도 적지 않습니다. 여섯 달 동안 주제 앞에서 고민하고 다시 그려 나간 시간이 연필과 색연필, 파스텔 위에 겹겹이 쌓인 선으로 남아 있습니다.</p>
+      <p>이 도록에는 1학년 다섯 개 반, 134점의 작품이 반별로 실려 있습니다. 작품 곁에 작가의 이름과 작품명, 재료와 크기를 함께 적었으니, 그림 앞에 오래 머물며 작가의 시선과 이야기를 천천히 따라가 보시기 바랍니다.</p>
+      <p>이 전시를 위해 애쓴 학생들과 지도하신 선생님들께 감사드립니다. 이 책을 펼치는 모든 분께 사랑이 머무는 따뜻한 시간이 되기를 바랍니다.</p>
+    </div>
+    <div class="tp-sign">2026년 11월<br><b>드로잉전 전시책임 권나라</b></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 목차 -->
+<section class="page text-page" id="contents">
+  <div class="trim">
+    <div class="tp-en">Contents</div>
+    <div class="tp-ko">목차</div>
+    <div class="toc">
+      <div class="row"><span class="nm">1학년 1반</span><span class="cnt">25점</span><span class="dots"></span><span class="pg">7</span></div>
+      <div class="row"><span class="nm">1학년 2반</span><span class="cnt">25점</span><span class="dots"></span><span class="pg">33</span></div>
+      <div class="row"><span class="nm">1학년 3반</span><span class="cnt">28점</span><span class="dots"></span><span class="pg">59</span></div>
+      <div class="row"><span class="nm">1학년 4반</span><span class="cnt">29점</span><span class="dots"></span><span class="pg">89</span></div>
+      <div class="row"><span class="nm">1학년 5반</span><span class="cnt">27점</span><span class="dots"></span><span class="pg">119</span></div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 7p 학급 내지: 1-1 -->
+<section class="page" id="class-1-1">
+  <div class="trim">
+    <div class="abs cls-no">1-1</div>
+    <div class="abs cls-staff"><div>담임 : 한윤정&nbsp; 최민아</div><div>드로잉 지도 : 남현진&nbsp; 이주희&nbsp; 김지민</div></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 6p 작품 내지: 강채영 -->
+<section class="page work verso" id="w1-10101">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10101.webp" alt="">
+    <div class="info">
+      <div class="en">Kang Chaeyeong</div>
+      <div class="ko">강채영</div>
+      <div class="ttl">돌고 돌아도</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 7p 작품 내지: 공태양 -->
+<section class="page work recto land" id="w1-10102">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10102.webp" alt="">
+    <div class="info">
+      <div class="en">Gong Taeyang</div>
+      <div class="ko">공태양</div>
+      <div class="ttl">Blister Sunrise</div>
+      <div class="mat">종이에 오일파스텔, 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 8p 작품 내지: 구다연 -->
+<section class="page work verso" id="w1-10103">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10103.webp" alt="">
+    <div class="info">
+      <div class="en">Gu Dayeon</div>
+      <div class="ko">구다연</div>
+      <div class="ttl">사랑이 머무는 자리</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 9p 작품 내지: 권윤하 -->
+<section class="page work recto land" id="w1-10104">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10104.webp" alt="">
+    <div class="info">
+      <div class="en">Kwon Yunha</div>
+      <div class="ko">권윤하</div>
+      <div class="ttl">품</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 10p 작품 내지: 김윤주 -->
+<section class="page work verso" id="w1-10106">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10106.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Yoonju</div>
+      <div class="ko">김윤주</div>
+      <div class="ttl">빛나기 시작한 별 그 너머로</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 11p 작품 내지: 김주아 -->
+<section class="page work recto land" id="w1-10107">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10107.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Jua</div>
+      <div class="ko">김주아</div>
+      <div class="ttl">노스텔지아</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 12p 작품 내지: 김지영 -->
+<section class="page work verso" id="w1-10108">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10108.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Jiyoung</div>
+      <div class="ko">김지영</div>
+      <div class="ttl">Amor et Mors</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 13p 작품 내지: 문서영 -->
+<section class="page work recto" id="w1-10109">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10109.webp" alt="">
+    <div class="info">
+      <div class="en">Moon Seoyoung</div>
+      <div class="ko">문서영</div>
+      <div class="ttl">시선</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 14p 작품 내지: 박설아 -->
+<section class="page work verso land" id="w1-10110">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10110.webp" alt="">
+    <div class="info">
+      <div class="en">Park Seola</div>
+      <div class="ko">박설아</div>
+      <div class="ttl">청정연화</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 15p 작품 내지: 박소민 -->
+<section class="page work recto land" id="w1-10111">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10111.webp" alt="">
+    <div class="info">
+      <div class="en">Park Somin</div>
+      <div class="ko">박소민</div>
+      <div class="ttl">눈이 내린 자리에</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 16p 작품 내지: 변수연 -->
+<section class="page work verso" id="w1-10112">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10112.webp" alt="">
+    <div class="info">
+      <div class="en">Byun Sooyeon</div>
+      <div class="ko">변수연</div>
+      <div class="ttl">PARADISE</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 17p 작품 내지: 서민성 -->
+<section class="page work recto" id="w1-10113">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10113.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Minseong</div>
+      <div class="ko">서민성</div>
+      <div class="ttl">종속된 사랑</div>
+      <div class="mat">종이에 색연필, 연필, 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 18p 작품 내지: 송유진 -->
+<section class="page work verso land" id="w1-10114">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10114.webp" alt="">
+    <div class="info">
+      <div class="en">Song Yujin</div>
+      <div class="ko">송유진</div>
+      <div class="ttl">Light me up</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 19p 작품 내지: 신채윤 -->
+<section class="page work recto" id="w1-10115">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10115.webp" alt="">
+    <div class="info">
+      <div class="en">Shin Chaeyoon</div>
+      <div class="ko">신채윤</div>
+      <div class="ttl">시들지 않는 사랑 (不凋之愛)</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 20p 작품 내지: 안여원 -->
+<section class="page work verso" id="w1-10116">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10116.webp" alt="">
+    <div class="info">
+      <div class="en">Ahn Yeowon</div>
+      <div class="ko">안여원</div>
+      <div class="ttl">햇살이 머문 자리</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 21p 작품 내지: 오승민 -->
+<section class="page work recto" id="w1-10117">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10117.webp" alt="">
+    <div class="info">
+      <div class="en">Oh Seungmin</div>
+      <div class="ko">오승민</div>
+      <div class="ttl">귀로</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 22p 작품 내지: 이세아 -->
+<section class="page work verso" id="w1-10119">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10119.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Seah</div>
+      <div class="ko">이세아</div>
+      <div class="ttl">여명</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 23p 작품 내지: 이세인 -->
+<section class="page work recto" id="w1-10120">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10120.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Sein</div>
+      <div class="ko">이세인</div>
+      <div class="ttl">동심원</div>
+      <div class="mat">종이에 연필, 콘테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 24p 작품 내지: 이예지 -->
+<section class="page work verso" id="w1-10121">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10121.webp" alt="">
+    <div class="info">
+      <div class="en">Lee YeJi</div>
+      <div class="ko">이예지</div>
+      <div class="ttl">화연(花緣)</div>
+      <div class="mat">종이에 연필, 콘테, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 25p 작품 내지: 이윤빈 -->
+<section class="page work recto" id="w1-10122">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10122.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Yunbin</div>
+      <div class="ko">이윤빈</div>
+      <div class="ttl">L’Avant</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 26p 작품 내지: 임수인 -->
+<section class="page work verso" id="w1-10123">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10123.webp" alt="">
+    <div class="info">
+      <div class="en">Lim Soo In</div>
+      <div class="ko">임수인</div>
+      <div class="ttl">Νάρκισσος</div>
+      <div class="mat">종이에 연필, 색연필, 건식파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 27p 작품 내지: 임준희 -->
+<section class="page work recto" id="w1-10124">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10124.webp" alt="">
+    <div class="info">
+      <div class="en">Im Junhee</div>
+      <div class="ko">임준희</div>
+      <div class="ttl">거베라</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 28p 작품 내지: 장예원 -->
+<section class="page work verso" id="w1-10125">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10125.webp" alt="">
+    <div class="info">
+      <div class="en">Jang Yewon</div>
+      <div class="ko">장예원</div>
+      <div class="ttl">시간의 결</div>
+      <div class="mat">종이에 연필, 색연필, 건식 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 29p 작품 내지: 채지안 -->
+<section class="page work recto" id="w1-10126">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10126.webp" alt="">
+    <div class="info">
+      <div class="en">Chae Jian</div>
+      <div class="ko">채지안</div>
+      <div class="ttl">afterglow</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 30p 작품 내지: 허지온 -->
+<section class="page work verso" id="w1-10127">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works1/10127.webp" alt="">
+    <div class="info">
+      <div class="en">Huh Jion</div>
+      <div class="ko">허지온</div>
+      <div class="ttl">溫</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+<!-- 31p 학급 내지: 1-2 -->
+<section class="page cls-inc" id="class-1-2">
+  <div class="trim">
+    <div class="abs cls-no">1-2</div>
+    <div class="abs cls-staff"><div>담임 : 최지혜</div><div>드로잉 지도 : 정광성&nbsp; 이주희&nbsp; 김수영</div></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 32p 작품 내지: 강수림 -->
+<section class="page work verso" id="w2-10201">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10201.webp" alt="">
+    <div class="info">
+      <div class="en">Kang Soolim</div>
+      <div class="ko">강수림</div>
+      <div class="ttl">침잠</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 33p 작품 내지: 강우림 -->
+<section class="page work recto" id="w2-10202">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10202.webp" alt="">
+    <div class="info">
+      <div class="en">Kang Woolim</div>
+      <div class="ko">강우림</div>
+      <div class="ttl">해열제</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 34p 작품 내지: 강혜인 -->
+<section class="page work verso" id="w2-10203">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10203.webp" alt="">
+    <div class="info">
+      <div class="en">Kang Hyein</div>
+      <div class="ko">강혜인</div>
+      <div class="ttl">Love remains</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 35p 작품 내지: 김명세 -->
+<section class="page work recto" id="w2-10204">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10204.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Myeongse</div>
+      <div class="ko">김명세</div>
+      <div class="ttl">미장센</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 36p 작품 내지: 김수현 -->
+<section class="page work verso" id="w2-10205">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10205.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Soohyeon</div>
+      <div class="ko">김수현</div>
+      <div class="ttl">치얼스</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 37p 작품 내지: 김우주 -->
+<section class="page work recto" id="w2-10206">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10206.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Wooju</div>
+      <div class="ko">김우주</div>
+      <div class="ttl">花.exe.愛!</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 38p 작품 내지: 김정민 -->
+<section class="page work verso" id="w2-10207">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10207.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Jeongmin</div>
+      <div class="ko">김정민</div>
+      <div class="ttl">독성 잔상 殘賞</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 39p 작품 내지: 김찬열 -->
+<section class="page work recto land" id="w2-10208">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10208.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Chanyeol</div>
+      <div class="ko">김찬열</div>
+      <div class="ttl">chaise avec séparation</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 40p 작품 내지: 박원 -->
+<section class="page work verso land" id="w2-10209">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10209.webp" alt="">
+    <div class="info">
+      <div class="en">Park Won</div>
+      <div class="ko">박원</div>
+      <div class="ttl">Saudade</div>
+      <div class="mat">종이에 펜, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 41p 작품 내지: 방민서 -->
+<section class="page work recto land" id="w2-10210">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10210.webp" alt="">
+    <div class="info">
+      <div class="en">Bang Minseo</div>
+      <div class="ko">방민서</div>
+      <div class="ttl">Dancehall</div>
+      <div class="mat">종이에 연필, 콩테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 42p 작품 내지: 서영현 -->
+<section class="page work verso" id="w2-10211">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10211.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Young Hyun</div>
+      <div class="ko">서영현</div>
+      <div class="ttl">集中豪雨</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 43p 작품 내지: 신예은 -->
+<section class="page work recto land" id="w2-10212">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10212.webp" alt="">
+    <div class="info">
+      <div class="en">Shin Yeeun</div>
+      <div class="ko">신예은</div>
+      <div class="ttl">*(別表)</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 44p 작품 내지: 신윤서 -->
+<section class="page work verso" id="w2-10213">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10213.webp" alt="">
+    <div class="info">
+      <div class="en">Shin Yunseo</div>
+      <div class="ko">신윤서</div>
+      <div class="ttl">《아가페 : Agápē》</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 45p 작품 내지: 신하늘 -->
+<section class="page work recto" id="w2-10214">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10214.webp" alt="">
+    <div class="info">
+      <div class="en">Shin Haneul</div>
+      <div class="ko">신하늘</div>
+      <div class="ttl">想ひ、たり。</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 46p 작품 내지: 안희윤 -->
+<section class="page work verso land" id="w2-10215">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10215.webp" alt="">
+    <div class="info">
+      <div class="en">Ahn Heeyoon</div>
+      <div class="ko">안희윤</div>
+      <div class="ttl">감연인동(感緣引動)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 47p 작품 내지: 유수애 -->
+<section class="page work recto land" id="w2-10218">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10218.webp" alt="">
+    <div class="info">
+      <div class="en">Yoo Suae</div>
+      <div class="ko">유수애</div>
+      <div class="ttl">Ephesians 2:8</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 48p 작품 내지: 이건우 -->
+<section class="page work verso" id="w2-10220">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10220.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Gunwoo</div>
+      <div class="ko">이건우</div>
+      <div class="ttl">골든 익스피리언스</div>
+      <div class="mat">종이에 색연필, 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 49p 작품 내지: 이다은 -->
+<section class="page work recto land" id="w2-10221">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10221.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Daeun</div>
+      <div class="ko">이다은</div>
+      <div class="ttl">착각</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 50p 작품 내지: 이채이 -->
+<section class="page work verso" id="w2-10222">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10222.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Chaei</div>
+      <div class="ko">이채이</div>
+      <div class="ttl">한(恨)</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 51p 작품 내지: 장연우 -->
+<section class="page work recto land" id="w2-10223">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10223.webp" alt="">
+    <div class="info">
+      <div class="en">Jang Yeonwoo</div>
+      <div class="ko">장연우</div>
+      <div class="ttl">OM</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 52p 작품 내지: 정지민 -->
+<section class="page work verso" id="w2-10224">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10224.webp" alt="">
+    <div class="info">
+      <div class="en">Jeong Jimin</div>
+      <div class="ko">정지민</div>
+      <div class="ttl">Un jour, 2015.05</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 53p 작품 내지: 조가진 -->
+<section class="page work recto" id="w2-10225">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10225.webp" alt="">
+    <div class="info">
+      <div class="en">Cho Gajean</div>
+      <div class="ko">조가진</div>
+      <div class="ttl">어딘가의 봄</div>
+      <div class="mat">종이에 색연필, 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 54p 작품 내지: 조문주 -->
+<section class="page work verso" id="w2-10226">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10226.webp" alt="">
+    <div class="info">
+      <div class="en">Cho Munju</div>
+      <div class="ko">조문주</div>
+      <div class="ttl">Within the warmth</div>
+      <div class="mat">종이에 색연필, 펜, 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 55p 작품 내지: 조한담 -->
+<section class="page work recto" id="w2-10228">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10228.webp" alt="">
+    <div class="info">
+      <div class="en">Cho Handam</div>
+      <div class="ko">조한담</div>
+      <div class="ttl">the shadow of the sun</div>
+      <div class="mat">종이에 콘테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 56p 작품 내지: 최요원 -->
+<section class="page work verso" id="w2-10229">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works2/10229.webp" alt="">
+    <div class="info">
+      <div class="en">Choi Yowon</div>
+      <div class="ko">최요원</div>
+      <div class="ttl">침묵</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 57p 학급 내지: 1-3 -->
+<section class="page cls-inc" id="class-1-3">
+  <div class="trim">
+    <div class="abs cls-no">1-3</div>
+    <div class="abs cls-staff"><div>담임 : 황미란</div><div>드로잉 지도 : 강지웅&nbsp; 이주희&nbsp; 신현주</div></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 58p 작품 내지: 강다인 -->
+<section class="page work verso" id="w3-10301">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10301.webp" alt="">
+    <div class="info">
+      <div class="en">Kang Dain</div>
+      <div class="ko">강다인</div>
+      <div class="ttl">손의 표정 : 因緣</div>
+      <div class="mat">종이에 색연필, 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 59p 작품 내지: 금시윤 -->
+<section class="page work recto" id="w3-10302">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10302.webp" alt="">
+    <div class="info">
+      <div class="en">Kum Siyoon</div>
+      <div class="ko">금시윤</div>
+      <div class="ttl">가족</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 60p 작품 내지: 김도희 -->
+<section class="page work verso" id="w3-10303">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10303.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Dohee</div>
+      <div class="ko">김도희</div>
+      <div class="ttl">푸른 물결 너머의 꿈</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 61p 작품 내지: 김상은 -->
+<section class="page work recto" id="w3-10304">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10304.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Sangeun</div>
+      <div class="ko">김상은</div>
+      <div class="ttl">자아(自我)</div>
+      <div class="mat">종이에 색연필, 펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 62p 작품 내지: 김서원 -->
+<section class="page work verso" id="w3-10305">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10305.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Seowon</div>
+      <div class="ko">김서원</div>
+      <div class="ttl">그마저도 사랑하는 나이기에</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 63p 작품 내지: 김서진 -->
+<section class="page work recto" id="w3-10306">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10306.webp" alt="">
+    <div class="info">
+      <div class="en">Kim seojin</div>
+      <div class="ko">김서진</div>
+      <div class="ttl">생의 온도</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 64p 작품 내지: 김이정 -->
+<section class="page work verso" id="w3-10307">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10307.webp" alt="">
+    <div class="info">
+      <div class="en">Kim yijoeng</div>
+      <div class="ko">김이정</div>
+      <div class="ttl">각골난망</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 65p 작품 내지: 김지민 -->
+<section class="page work recto" id="w3-10308">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10308.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Jimin</div>
+      <div class="ko">김지민</div>
+      <div class="ttl">겟세마네의 내려오는 사랑</div>
+      <div class="mat">종이에 펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 66p 작품 내지: 김해림 -->
+<section class="page work verso" id="w3-10309">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10309.webp" alt="">
+    <div class="info">
+      <div class="en">Kim haerim</div>
+      <div class="ko">김해림</div>
+      <div class="ttl">경화수월</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 67p 작품 내지: 남서연 -->
+<section class="page work recto" id="w3-10310">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10310.webp" alt="">
+    <div class="info">
+      <div class="en">Nam Seoyeon</div>
+      <div class="ko">남서연</div>
+      <div class="ttl">집착과 사랑</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 68p 작품 내지: 반소영 -->
+<section class="page work verso" id="w3-10311">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10311.webp" alt="">
+    <div class="info">
+      <div class="en">Van Soyoung</div>
+      <div class="ko">반소영</div>
+      <div class="ttl">injection</div>
+      <div class="mat">종이에 색연필, 볼펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 69p 작품 내지: 백지윤 -->
+<section class="page work recto" id="w3-10312">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10312.webp" alt="">
+    <div class="info">
+      <div class="en">Back Jiyoon</div>
+      <div class="ko">백지윤</div>
+      <div class="ttl">창조의 그늘</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 70p 작품 내지: 서유정 -->
+<section class="page work verso" id="w3-10313">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10313.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Yujung</div>
+      <div class="ko">서유정</div>
+      <div class="ttl">夢中理想(몽중이상)</div>
+      <div class="mat">종이에 색연필, 피그마펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 71p 작품 내지: 서채은 -->
+<section class="page work recto" id="w3-10314">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10314.webp" alt="">
+    <div class="info">
+      <div class="en">Suh Chaeeun</div>
+      <div class="ko">서채은</div>
+      <div class="ttl">심해의 기억</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 72p 작품 내지: 유하진 -->
+<section class="page work verso" id="w3-10315">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10315.webp" alt="">
+    <div class="info">
+      <div class="en">Yu Hajin</div>
+      <div class="ko">유하진</div>
+      <div class="ttl">이상향 ; 異想鄕</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 73p 작품 내지: 윤예은 -->
+<section class="page work recto" id="w3-10316">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10316.webp" alt="">
+    <div class="info">
+      <div class="en">Yun Yeeun</div>
+      <div class="ko">윤예은</div>
+      <div class="ttl">천년지애(千年之愛)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 74p 작품 내지: 윤호찬 -->
+<section class="page work verso" id="w3-10317">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10317.webp" alt="">
+    <div class="info">
+      <div class="en">Yoon Hochan</div>
+      <div class="ko">윤호찬</div>
+      <div class="ttl">예수</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 75p 작품 내지: 이보민 -->
+<section class="page work recto" id="w3-10318">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10318.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Bomin</div>
+      <div class="ko">이보민</div>
+      <div class="ttl">Arborium</div>
+      <div class="mat">종이에 펜, 파스텔, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 76p 작품 내지: 이예서 -->
+<section class="page work verso" id="w3-10319">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10319.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Yeseo</div>
+      <div class="ko">이예서</div>
+      <div class="ttl">이게 현실이면 좋겠당</div>
+      <div class="mat">종이에 연필, 지우개, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 77p 작품 내지: 이주현 -->
+<section class="page work recto" id="w3-10320">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10320.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Juhyeon</div>
+      <div class="ko">이주현</div>
+      <div class="ttl">화양연화</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 78p 작품 내지: 이지우 -->
+<section class="page work verso" id="w3-10321">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10321.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Jiwoo</div>
+      <div class="ko">이지우</div>
+      <div class="ttl">무제</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 79p 작품 내지: 전서진 -->
+<section class="page work recto" id="w3-10322">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10322.webp" alt="">
+    <div class="info">
+      <div class="en">Jeon Seojin</div>
+      <div class="ko">전서진</div>
+      <div class="ttl">기억의 필름</div>
+      <div class="mat">종이에 색연필, 펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 80p 작품 내지: 정아윤 -->
+<section class="page work verso" id="w3-10323">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10323.webp" alt="">
+    <div class="info">
+      <div class="en">Jeong Ayoon</div>
+      <div class="ko">정아윤</div>
+      <div class="ttl">상흔,</div>
+      <div class="mat">종이에 색연필, 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 81p 작품 내지: 정하윤 -->
+<section class="page work recto land" id="w3-10324">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10324.webp" alt="">
+    <div class="info">
+      <div class="en">Chung Hayoon</div>
+      <div class="ko">정하윤</div>
+      <div class="ttl">Walking on the Edge of the World</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 82p 작품 내지: 정하은 -->
+<section class="page work verso" id="w3-10325">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10325.webp" alt="">
+    <div class="info">
+      <div class="en">Jung Haeun</div>
+      <div class="ko">정하은</div>
+      <div class="ttl">夢幻(몽환)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 83p 작품 내지: 진정은 -->
+<section class="page work recto" id="w3-10326">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10326.webp" alt="">
+    <div class="info">
+      <div class="en">Jin Jeongeun</div>
+      <div class="ko">진정은</div>
+      <div class="ttl">너의 온기에 닿을 때</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 84p 작품 내지: 한소윤 -->
+<section class="page work verso" id="w3-10328">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10328.webp" alt="">
+    <div class="info">
+      <div class="en">Han Soyun</div>
+      <div class="ko">한소윤</div>
+      <div class="ttl">자등명(自燈明)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 85p 작품 내지: 홍유주 -->
+<section class="page work recto" id="w3-10329">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works3/10329.webp" alt="">
+    <div class="info">
+      <div class="en">Hong Yooju</div>
+      <div class="ko">홍유주</div>
+      <div class="ttl">VALOR</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 88p 빈 페이지 (1-4 간지를 1-1과 같은 면에 놓기 위함) -->
+<section class="page text-page cls-inc" id="blank-88">
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 89p 학급 내지: 1-4 -->
+<section class="page cls-inc" id="class-1-4">
+  <div class="trim">
+    <div class="abs cls-no">1-4</div>
+    <div class="abs cls-staff"><div>담임 : 황호연</div><div>드로잉 지도 : 남현진&nbsp; 이주희&nbsp; 윤정의</div></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 88p 작품 내지: 김루아 -->
+<section class="page work verso land" id="w4-10401">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10401.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Rua</div>
+      <div class="ko">김루아</div>
+      <div class="ttl">탈피(脫皮)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 89p 작품 내지: 김윤우 -->
+<section class="page work recto land" id="w4-10402">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10402.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Yoonwoo</div>
+      <div class="ko">김윤우</div>
+      <div class="ttl">순백 | 純白</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 90p 작품 내지: 김채영 -->
+<section class="page work verso land" id="w4-10403">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10403.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Chaeyoung</div>
+      <div class="ko">김채영</div>
+      <div class="ttl">천부 天賦</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 91p 작품 내지: 김현준 -->
+<section class="page work recto" id="w4-10404">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10404.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Hyunjune</div>
+      <div class="ko">김현준</div>
+      <div class="ttl">DRAGON</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 92p 작품 내지: 두윤호 -->
+<section class="page work verso" id="w4-10405">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10405.webp" alt="">
+    <div class="info">
+      <div class="en">Doo Yoonho</div>
+      <div class="ko">두윤호</div>
+      <div class="ttl">피어남 없이 사랑할 수 없고, 사랑없이 피어날 수 없듯이</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 93p 작품 내지: 류지이 -->
+<section class="page work recto land" id="w4-10406">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10406.webp" alt="">
+    <div class="info">
+      <div class="en">Ryu Jin</div>
+      <div class="ko">류지이</div>
+      <div class="ttl">세상에서 가장 큰 사랑</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 94p 작품 내지: 박가원 -->
+<section class="page work verso" id="w4-10407">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10407.webp" alt="">
+    <div class="info">
+      <div class="en">Park Gawon</div>
+      <div class="ko">박가원</div>
+      <div class="ttl">바다로 이어지는 선택</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 95p 작품 내지: 박나은 -->
+<section class="page work recto" id="w4-10408">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10408.webp" alt="">
+    <div class="info">
+      <div class="en">Park Naeun</div>
+      <div class="ko">박나은</div>
+      <div class="ttl">함락(陷落)</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 96p 작품 내지: 박시온 -->
+<section class="page work verso land" id="w4-10409">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10409.webp" alt="">
+    <div class="info">
+      <div class="en">Park Sion</div>
+      <div class="ko">박시온</div>
+      <div class="ttl">존재의 발아</div>
+      <div class="mat">종이에 연필, 색연필, 펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 97p 작품 내지: 반서윤 -->
+<section class="page work recto land" id="w4-10410">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10410.webp" alt="">
+    <div class="info">
+      <div class="en">Ban Seoyoon</div>
+      <div class="ko">반서윤</div>
+      <div class="ttl">몽원(夢園)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 98p 작품 내지: 서다영 -->
+<section class="page work verso" id="w4-10411">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10411.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Dayoung</div>
+      <div class="ko">서다영</div>
+      <div class="ttl">萌えと情熱について</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 99p 작품 내지: 서아인 -->
+<section class="page work recto" id="w4-10412">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10412.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Ain</div>
+      <div class="ko">서아인</div>
+      <div class="ttl">나:르시스트</div>
+      <div class="mat">종이에 색연필, 화이트 젤펜, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 100p 작품 내지: 심성빈 -->
+<section class="page work verso land" id="w4-10413">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10413.webp" alt="">
+    <div class="info">
+      <div class="en">Shim Sungvin</div>
+      <div class="ko">심성빈</div>
+      <div class="ttl">멸종위기종 매 세밀화</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 101p 작품 내지: 안다현 -->
+<section class="page work recto land" id="w4-10414">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10414.webp" alt="">
+    <div class="info">
+      <div class="en">Ahn Dahyun</div>
+      <div class="ko">안다현</div>
+      <div class="ttl">지하철6.2</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 102p 작품 내지: 위예진 -->
+<section class="page work verso" id="w4-10415">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10415.webp" alt="">
+    <div class="info">
+      <div class="en">Wi Yejin</div>
+      <div class="ko">위예진</div>
+      <div class="ttl">영혼의 믿음</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 103p 작품 내지: 유빈 -->
+<section class="page work recto land" id="w4-10416">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10416.webp" alt="">
+    <div class="info">
+      <div class="en">Yu Been</div>
+      <div class="ko">유빈</div>
+      <div class="ttl">암실</div>
+      <div class="mat">종이에 색연필, 목탄, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 104p 작품 내지: 유아민 -->
+<section class="page work verso land" id="w4-10417">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10417.webp" alt="">
+    <div class="info">
+      <div class="en">Yoo Ahmin</div>
+      <div class="ko">유아민</div>
+      <div class="ttl">작애(作愛)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 105p 작품 내지: 이시윤 -->
+<section class="page work recto land" id="w4-10418">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10418.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Siyun</div>
+      <div class="ko">이시윤</div>
+      <div class="ttl">요람</div>
+      <div class="mat">종이에 오일파스텔, 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 106p 작품 내지: 이은채 -->
+<section class="page work verso" id="w4-10419">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10419.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Eunchae</div>
+      <div class="ko">이은채</div>
+      <div class="ttl">앙선(仰羨)</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 107p 작품 내지: 이재경 -->
+<section class="page work recto" id="w4-10420">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10420.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Jaeyeong</div>
+      <div class="ko">이재경</div>
+      <div class="ttl">나의 보금자리</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 108p 작품 내지: 이지완 -->
+<section class="page work verso land" id="w4-10421">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10421.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Jiwan</div>
+      <div class="ko">이지완</div>
+      <div class="ttl">애국(愛國)</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 109p 작품 내지: 이지유 -->
+<section class="page work recto" id="w4-10422">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10422.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Jiyu</div>
+      <div class="ko">이지유</div>
+      <div class="ttl">애증</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 110p 작품 내지: 이지현 -->
+<section class="page work verso land" id="w4-10423">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10423.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Jihyeon</div>
+      <div class="ko">이지현</div>
+      <div class="ttl">품</div>
+      <div class="mat">종이에 목탄, 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 111p 작품 내지: 이화린 -->
+<section class="page work recto land" id="w4-10424">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10424.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Hwarin</div>
+      <div class="ko">이화린</div>
+      <div class="ttl">합일</div>
+      <div class="mat">종이에 색연필, 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 112p 작품 내지: 인서윤 -->
+<section class="page work verso" id="w4-10425">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10425.webp" alt="">
+    <div class="info">
+      <div class="en">In Seoyoon</div>
+      <div class="ko">인서윤</div>
+      <div class="ttl">침묵</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 113p 작품 내지: 정은결 -->
+<section class="page work recto land" id="w4-10426">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10426.webp" alt="">
+    <div class="info">
+      <div class="en">Jung Eungyeol</div>
+      <div class="ko">정은결</div>
+      <div class="ttl">거베라</div>
+      <div class="mat">종이에 색연필, 파스텔, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 114p 작품 내지: 조민채 -->
+<section class="page work verso" id="w4-10427">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10427.webp" alt="">
+    <div class="info">
+      <div class="en">Cho minchae</div>
+      <div class="ko">조민채</div>
+      <div class="ttl">무의식</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 115p 작품 내지: 최강우 -->
+<section class="page work recto land" id="w4-10428">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10428.webp" alt="">
+    <div class="info">
+      <div class="en">Choi Kangwoo</div>
+      <div class="ko">최강우</div>
+      <div class="ttl">내일을 향한 작은 손길</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 116p 작품 내지: 현정효 -->
+<section class="page work verso land" id="w4-10429">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works4/10429.webp" alt="">
+    <div class="info">
+      <div class="en">Hyun junghyo</div>
+      <div class="ko">현정효</div>
+      <div class="ttl">Refraction</div>
+      <div class="mat">종이에 연필, 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 119p 학급 내지: 1-5 -->
+<section class="page cls-inc" id="class-1-5">
+  <div class="trim">
+    <div class="abs cls-no">1-5</div>
+    <div class="abs cls-staff"><div>담임 : 유병서</div><div>드로잉 지도 : 정광성&nbsp; 한윤정&nbsp; 최민아&nbsp; 홍수림</div></div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 118p 작품 내지: 고시준 -->
+<section class="page work verso land" id="w5-10501">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10501.webp" alt="">
+    <div class="info">
+      <div class="en">Ko Sijun</div>
+      <div class="ko">고시준</div>
+      <div class="ttl">무도회장에서</div>
+      <div class="mat">종이에 색연필, 연필, 콩테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 119p 작품 내지: 고은빈 -->
+<section class="page work recto land" id="w5-10502">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10502.webp" alt="">
+    <div class="info">
+      <div class="en">Ko Eunbin</div>
+      <div class="ko">고은빈</div>
+      <div class="ttl">너의 푸른 초원이 되어</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 54.5 x 78.8cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 120p 작품 내지: 곽예나 -->
+<section class="page work verso" id="w5-10503">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10503.webp" alt="">
+    <div class="info">
+      <div class="en">Kwak Yena</div>
+      <div class="ko">곽예나</div>
+      <div class="ttl">ANÁΓKH</div>
+      <div class="mat">종이에 색연필, 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 121p 작품 내지: 김도현 -->
+<section class="page work recto land" id="w5-10504">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10504.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Dohyon</div>
+      <div class="ko">김도현</div>
+      <div class="ttl">탈피</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 122p 작품 내지: 김리우 -->
+<section class="page work verso" id="w5-10505">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10505.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Riwoo</div>
+      <div class="ko">김리우</div>
+      <div class="ttl">공존의 형태</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 123p 작품 내지: 김민서 -->
+<section class="page work recto" id="w5-10506">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10506.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Minseo</div>
+      <div class="ko">김민서</div>
+      <div class="ttl">틈</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 124p 작품 내지: 김민채 -->
+<section class="page work verso" id="w5-10507">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10507.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Minchae</div>
+      <div class="ko">김민채</div>
+      <div class="ttl">프레임</div>
+      <div class="mat">종이에 색연필, 콩테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 125p 작품 내지: 김서영 -->
+<section class="page work recto" id="w5-10508">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10508.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Seoyoung</div>
+      <div class="ko">김서영</div>
+      <div class="ttl">자조(自助)의 궤적</div>
+      <div class="mat">종이에 볼펜, 54.5 x 78.8cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 126p 작품 내지: 김수빈 -->
+<section class="page work verso" id="w5-10509">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10509.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Subin</div>
+      <div class="ko">김수빈</div>
+      <div class="ttl">Self - Salvation</div>
+      <div class="mat">종이에 색연필, 콩테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 127p 작품 내지: 김수아 -->
+<section class="page work recto" id="w5-10510">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10510.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Sooa</div>
+      <div class="ko">김수아</div>
+      <div class="ttl">세상 끝날까지 너희와 항상 함께 있으리라</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 128p 작품 내지: 김은교 -->
+<section class="page work verso" id="w5-10511">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10511.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Eunkyo</div>
+      <div class="ko">김은교</div>
+      <div class="ttl">나르키소스의 사랑 ; 고립</div>
+      <div class="mat">종이에 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 129p 작품 내지: 김한솔 -->
+<section class="page work recto land" id="w5-10512">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10512.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Hansol</div>
+      <div class="ko">김한솔</div>
+      <div class="ttl">파경</div>
+      <div class="mat">종이에 색연필, 오일파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 130p 작품 내지: 김해인 -->
+<section class="page work verso" id="w5-10513">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10513.webp" alt="">
+    <div class="info">
+      <div class="en">Kim Haein</div>
+      <div class="ko">김해인</div>
+      <div class="ttl">Rusalka : Love You to Death</div>
+      <div class="mat">종이에 연필, 콩테, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 131p 작품 내지: 문시우 -->
+<section class="page work recto" id="w5-10514">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10514.webp" alt="">
+    <div class="info">
+      <div class="en">Moon Siwoo</div>
+      <div class="ko">문시우</div>
+      <div class="ttl">두 구두</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 132p 작품 내지: 박해인 -->
+<section class="page work verso" id="w5-10515">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10515.webp" alt="">
+    <div class="info">
+      <div class="en">Park Haein</div>
+      <div class="ko">박해인</div>
+      <div class="ttl">사랑이란 이름으로</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 133p 작품 내지: 박현아 -->
+<section class="page work recto" id="w5-10516">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10516.webp" alt="">
+    <div class="info">
+      <div class="en">Park Hyunah</div>
+      <div class="ko">박현아</div>
+      <div class="ttl">결혼</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 134p 작품 내지: 백승주 -->
+<section class="page work verso" id="w5-10517">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10517.webp" alt="">
+    <div class="info">
+      <div class="en">Baek Seungju</div>
+      <div class="ko">백승주</div>
+      <div class="ttl">우연인듯 운명</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 135p 작품 내지: 서윤아 -->
+<section class="page work recto" id="w5-10518">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10518.webp" alt="">
+    <div class="info">
+      <div class="en">Seo Yunah</div>
+      <div class="ko">서윤아</div>
+      <div class="ttl">조우</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 136p 작품 내지: 엄초린 -->
+<section class="page work verso" id="w5-10520">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10520.webp" alt="">
+    <div class="info">
+      <div class="en">Eom Chorin</div>
+      <div class="ko">엄초린</div>
+      <div class="ttl">빠져들다</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 137p 작품 내지: 유수빈 -->
+<section class="page work recto" id="w5-10521">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10521.webp" alt="">
+    <div class="info">
+      <div class="en">Yu Subin</div>
+      <div class="ko">유수빈</div>
+      <div class="ttl">사랑이라는 이름의 납치</div>
+      <div class="mat">종이에 연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 138p 작품 내지: 이다연 -->
+<section class="page work verso" id="w5-10522">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10522.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Dayeon</div>
+      <div class="ko">이다연</div>
+      <div class="ttl">환희</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 139p 작품 내지: 이루리 -->
+<section class="page work recto" id="w5-10523">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10523.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Roori</div>
+      <div class="ko">이루리</div>
+      <div class="ttl">사랑으로 행해라</div>
+      <div class="mat">종이에 색연필, 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 140p 작품 내지: 이승주 -->
+<section class="page work verso" id="w5-10524">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10524.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Seungju</div>
+      <div class="ko">이승주</div>
+      <div class="ttl">Éternité(영원)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 141p 작품 내지: 이주현 -->
+<section class="page work recto" id="w5-10526">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10526.webp" alt="">
+    <div class="info">
+      <div class="en">Lee Joohyeon</div>
+      <div class="ko">이주현</div>
+      <div class="ttl">상흔(相痕)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 142p 작품 내지: 이지유 -->
+<section class="page work verso" id="w5-10527">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10527.webp" alt="">
+    <div class="info">
+      <div class="en">Lee jiyu</div>
+      <div class="ko">이지유</div>
+      <div class="ttl">몽영(夢影): 꿈처럼 흐릿한 잔상</div>
+      <div class="mat">종이에 오일 파스텔, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 143p 작품 내지: 임하음 -->
+<section class="page work recto" id="w5-10528">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10528.webp" alt="">
+    <div class="info">
+      <div class="en">Lim haeum</div>
+      <div class="ko">임하음</div>
+      <div class="ttl">화양연화(花樣年華)</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 144p 작품 내지: 허은유 -->
+<section class="page work verso" id="w5-10529">
+  <div class="trim">
+    <img class="art" loading="lazy" decoding="async" src="print_assets/works5/10529.webp" alt="">
+    <div class="info">
+      <div class="en">Heo eunyu</div>
+      <div class="ko">허은유</div>
+      <div class="ttl">허상</div>
+      <div class="mat">종이에 색연필, 39.4 x 54.5cm</div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 미술 교사 명단 -->
+<section class="page text-page" id="faculty">
+  <div class="trim">
+    <div class="tp-en">Faculty</div>
+    <div class="tp-ko">미술 교사</div>
+    <div class="fac-head"><div class="lb">미술부장</div><div class="nm">조기원</div></div>
+    <div class="fac-grid">
+      <div class="blk wide"><div class="lb">드로잉</div><div class="ns"><span>남현진</span><span>강지웅</span><span>정광성</span><span>한윤정</span><span>최민아</span><span>이주희</span></div></div>
+      <div class="blk"><div class="lb">디자인</div><div class="ns"><span>조기원</span><span>황미란</span><span>남현진</span><span>강지웅</span></div></div>
+      <div class="blk"><div class="lb">만화</div><div class="ns"><span>권나라</span><span>한승수</span></div></div>
+      <div class="blk"><div class="lb">서양화</div><div class="ns"><span>여새라</span><span>김채림</span><span>이해인</span></div></div>
+      <div class="blk"><div class="lb">한국화</div><div class="ns"><span>허지은</span><span>김지민</span></div></div>
+      <div class="blk"><div class="lb">조소</div><div class="ns"><span>정광성</span><span>정소민</span></div></div>
+      <div class="blk wide"><div class="lb">방과후 학과</div><div class="ns"><span>이해직</span><span>김성천</span><span>이세영</span><span>김신영</span><span>이리정</span><span>한승수</span><span>김정민</span><span>오인</span><span>서석원</span><span>김명은</span><span>조하늘</span><span>김지민</span><span>김수영(드로잉)</span><span>신현주</span><span>윤정의</span><span>홍수림</span><span>김수영(국제반)</span></div></div>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+<!-- 드로잉전 위원 (25명) -->
+<section class="page text-page" id="staff">
+  <div class="trim">
+    <div class="tp-en">Staff</div>
+    <div class="tp-ko">드로잉전 위원</div>
+    <div class="staff">
+      <span>문서영</span>
+      <span>박설아</span>
+      <span>이세인</span>
+      <span>임수인</span>
+      <span>허지온</span>
+      <span>서영현</span>
+      <span>신윤서</span>
+      <span>신하늘</span>
+      <span>이채이</span>
+      <span>정지민</span>
+      <span>강다인</span>
+      <span>김해림</span>
+      <span>반소영</span>
+      <span>전서진</span>
+      <span>진정은</span>
+      <span>김루아</span>
+      <span>심성빈</span>
+      <span>이화린</span>
+      <span>인서윤</span>
+      <span>최강우</span>
+      <span>김수아</span>
+      <span>문시우</span>
+      <span>엄초린</span>
+      <span>이다연</span>
+      <span>이주현</span>
+    </div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+<!-- 10p 발간 정보 -->
+<section class="page text-page" id="colophon">
+  <div class="trim">
+    <div class="tp-en">Colophon</div>
+    <div class="tp-ko">발간 정보</div>
+    <div class="colo2-title">제15회<br>드로잉 과제전</div>
+    <div class="colo2">
+      <div class="lb">발간인</div><div class="v">김병활</div>
+      <div class="lb">전시책임</div><div class="v">권나라</div>
+      <div class="lb">도록편집·디자인</div><div class="v">권나라</div>
+      <div class="lb">인쇄</div><div class="v">태산인디고</div>
+      <div class="lb">발행일</div><div class="v">2026년 12월 8일</div>
+    </div>
+    <img class="colo2-logo" src="print_assets/logo_wine.webp" alt="">
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<!-- 뒷표지 시안 3: 잉크 자국 + 손글씨 슬로건 -->
+<section class="page back3" id="back-3">
+  <div class="splash bk3"></div>
+  <div class="trim">
+    <img class="slg" src="print_assets/ink_slogan_burg.webp" alt="아름다운 사람이 되자">
+    <img class="lg" src="print_assets/logo_burg.webp" alt="서울미술고등학교 로고">
+    <div class="abs en3">SEOUL ART HIGH SCHOOL</div>
+    <div class="abs ad3">서울 관악구 남부순환로 247길 26 &nbsp;&nbsp; T.02-872-2111 &nbsp;&nbsp; www.seoul-art.sen.hs.kr</div>
+  </div>
+  <div class="guide g-trim"></div><div class="guide g-safe"></div>
+</section>
+
+<script>
+  // 속표지 타일: [x, y, 크기] 12×12 격자 (페이지 211×226mm 전체에 채움 = 도련까지)
+  const layout = [[0,0,2],[2,0,2],[4,0,2],[6,0,2],[8,0,2],[10,0,2],[0,2,3],[3,2,2],[5,2,2],[7,2,3],[10,2,2],[3,4,2],[5,4,2],[10,4,2],[0,5,3],[7,5,3],[3,6,2],[5,6,2],[10,6,2],[0,8,2],[2,8,4],[6,8,2],[8,8,2],[10,8,2],[0,10,2],[6,10,2],[8,10,2],[10,10,2]];
+  const photos = [7,22,3,15,28,10,25,12,30,5,16,27,8,21,2,14,29,11,24,4,18,26,6,20,13,9,23,17];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const U = 100 / 12, grid = document.getElementById('grid2');
+  const idx = layout.map((_, i) => i).sort((a, b) => layout[b][2] - layout[a][2]);
+  const pool = photos.filter(p => p !== 29); pool.unshift(29);
+  const assign = {}; idx.forEach((li, k) => assign[li] = pool[k % pool.length]);
+  layout.forEach(([x, y, s], i) => {
+    const t = document.createElement('div'); t.className = 'tile'; const e = 0.04;
+    t.style.cssText = `left:${x*U-e}%;top:${y*U-e}%;width:${s*U+2*e}%;height:${s*U+2*e}%`;
+    const img = document.createElement('img');
+    img.src = 'print_assets/tiles_bw/' + String(assign[i]).padStart(2, '0') + '.webp';
+    const z = s >= 4 ? 1.0 + rnd()*.25 : 1.0 + rnd()*.9;
+    img.style.objectPosition = `${15 + rnd()*70}% ${15 + rnd()*70}%`;
+    img.style.transform = `scale(${z})`;
+    img.style.transformOrigin = `${20 + rnd()*60}% ${20 + rnd()*60}%`;
+    t.appendChild(img); grid.appendChild(t);
+  });
+</script>
+<script>
+  // 차례 버튼: 현재 보고 있는 페이지 강조
+  (function(){const links=[...document.querySelectorAll('#nav a')];const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+    function upd(){const mid=innerHeight/2;let cur=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<=mid)cur=i;});
+      // 학급 버튼은 해당 반 간지부터 다음 구역 전까지
+      links.forEach((a,i)=>a.classList.toggle('on',i===cur));}
+    addEventListener('scroll',upd,{passive:true});upd();})();
+</script>
+<script>if (location.hash === '#guides') document.body.classList.add('guides');</script>
+<script>
+  (function(){function fit(){document.documentElement.style.setProperty('--z',Math.min(1,(document.documentElement.clientWidth-12)/798));}
+    addEventListener('resize',fit);fit();})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
